@@ -1,0 +1,13 @@
+fn queens(full: int, cols: int, a: int, b: int) -> int:
+    if cols == full:
+        return 1
+    let f = full & ((cols | a | b) ^ -1)
+    let t = 0
+    while f != 0:
+        let bit = f & -f
+        f = f ^ bit
+        t += queens(full, cols | bit, ((a | bit) << 1) & full, (b | bit) >> 1)
+    return t
+
+fn main():
+    print(queens(32767, 0, 0, 0))

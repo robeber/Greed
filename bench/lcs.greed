@@ -1,0 +1,21 @@
+fn nx(x: int) -> int:
+    return (x * 1103515245 + 12345) % 2147483648
+fn main():
+    let n = 30000
+    let x = 7
+    let s = array(2 * n, 0)
+    for i in 0..2 * n:
+        x = nx(x)
+        s[i] = (x >> 16) % 4
+    let row = array(n + 1, 0)
+    for i in 0..n:
+        let c = s[i]
+        let diag = 0
+        for j in 1..n + 1:
+            let up = row[j]
+            if c == s[n + j - 1]:
+                row[j] = diag + 1
+            elif row[j - 1] > up:
+                row[j] = row[j - 1]
+            diag = up
+    print(row[n])

@@ -1,0 +1,18 @@
+# Count every place a pattern appears, including overlapping ones.
+fn count(text: [byte], pattern: [byte]) -> int:
+    let total = 0
+    let at = find(text, pattern, 0)
+    while at >= 0:
+        total += 1
+        at = find(text, pattern, at + 1)
+    return total
+
+fn main():
+    let text = "banana bandana"
+    let pattern = "ana"
+    print("matches:", count(text, pattern))
+
+test "overlaps count":
+    let text = "aaaa"
+    let pattern = "aa"
+    assert count(text, pattern) == 3

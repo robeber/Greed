@@ -1,0 +1,38 @@
+fn check(n: int, shift: int, mask: int):
+    let a = array(n, 0)
+    let x = 12345
+    let before = 0
+    for i in 0..n:
+        x = x * 6364136223846793005 + 1442695040888963407
+        a[i] = (x >> shift) & mask
+        before += a[i] * a[i]
+    sort(a)
+    let after = 0
+    for i in 0..n:
+        after += a[i] * a[i]
+    for i in 1..n:
+        assert a[i - 1] <= a[i]
+    assert before == after
+
+fn check_float(n: int):
+    let a = array(n, 0.0)
+    for i in 0..n:
+        a[i] = to_float((i * 7919) % n - n / 2) / 3.0
+    sort(a)
+    for i in 1..n:
+        assert a[i - 1] <= a[i]
+
+test "full range with negatives":
+    check(1000000, 0, -1)
+test "narrow range":
+    check(1000000, 20, 255)
+test "medium range":
+    check(1000000, 16, 1000000000)
+test "one value":
+    check(500000, 0, 0)
+test "tiny":
+    check(0, 0, -1)
+    check(1, 0, -1)
+    check(3, 0, -1)
+test "floats":
+    check_float(1000000)

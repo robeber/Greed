@@ -1,0 +1,35 @@
+# A real program, cut into overlapping 16-character pieces and shuffled.
+# This puts it back together: piece B follows piece A when A ends how B starts.
+fn follows(s: [byte], a: int, b: int) -> bool:
+    return same(s, a * 16 + 8, s, b * 16, 8)
+
+fn main():
+    let s = ":\n    return x *s. triple(14) =\", triple(14))\n~~   print(\"I was in pieces. triplturn x * 3\n\nfn me(14) =\", triple(\"I was in piecee(x: int) -> intfn triple(x: intain():\n    print) -> int:\n    re 3\n\nfn main():\n "
+    let n = len(s) / 16
+    let next = array(n, -1)
+    let has_prev = array(n, false)
+    for a in 0..n:
+        for b in 0..n:
+            if a != b and follows(s, a, b):
+                next[a] = b
+                has_prev[b] = true
+    let at = 0
+    for i in 0..n:
+        if not has_prev[i]:
+            at = i
+    let out: [byte] = array(n * 8 + 8, 0)
+    let used = 0
+    while at >= 0:
+        let count = 8
+        if next[at] < 0:
+            count = 16
+        for k in 0..count:
+            let ch = s[at * 16 + k]
+            if ch != 126:
+                out[used] = ch
+                used += 1
+        at = next[at]
+    let text: [byte] = array(used, 0)
+    for i in 0..used:
+        text[i] = out[i]
+    print(text)

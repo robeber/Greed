@@ -1,0 +1,62 @@
+# Cut 8 million letters into overlapping pieces, shuffle them, rebuild the original.
+fn key(s: [byte], at: int) -> int:
+    let h = 0
+    for k in 0..12:
+        h = h * 26 + s[at + k]
+    return h
+
+fn main():
+    let pieces = 1000000
+    let n = pieces * 8 + 12
+    let text: [byte] = array(n, 0)
+    let x = 1
+    for i in 0..n:
+        x = (x * 1103515245 + 12345) % 2147483648
+        text[i] = (x >> 16) % 26
+    let order = array(pieces, 0)
+    for i in 0..pieces:
+        order[i] = i
+    for i in 0..pieces - 1:
+        x = (x * 1103515245 + 12345) % 2147483648
+        let j = i + x % (pieces - i)
+        let t = order[i]
+        order[i] = order[j]
+        order[j] = t
+    let cut: [byte] = array(pieces * 20, 0)
+    for i in 0..pieces:
+        for k in 0..20:
+            cut[i * 20 + k] = text[order[i] * 8 + k]
+    let mask = 4194303
+    let keys = array(mask + 1, -1)
+    let who = array(mask + 1, 0)
+    for i in 0..pieces:
+        let h = key(cut, i * 20)
+        let s = (h ^ (h >> 21)) & mask
+        while keys[s] != -1:
+            s = (s + 1) & mask
+        keys[s] = h
+        who[s] = i
+    let next = array(pieces, -1)
+    let has_prev = array(pieces, false)
+    for i in 0..pieces:
+        let h = key(cut, i * 20 + 8)
+        let s = (h ^ (h >> 21)) & mask
+        while keys[s] != -1:
+            if keys[s] == h:
+                next[i] = who[s]
+                has_prev[who[s]] = true
+                break
+            s = (s + 1) & mask
+    let at = 0
+    for i in 0..pieces:
+        if not has_prev[i]:
+            at = i
+    let pos = 0
+    let wrong = 0
+    while at >= 0:
+        for k in 0..8:
+            if cut[at * 20 + k] != text[pos + k]:
+                wrong += 1
+        pos += 8
+        at = next[at]
+    print(pos, wrong)

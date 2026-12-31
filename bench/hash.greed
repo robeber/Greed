@@ -1,0 +1,25 @@
+fn nx(x: int) -> int:
+    return (x * 1103515245 + 12345) % 2147483648
+fn main():
+    let mask = 16777215
+    let keys = array(mask + 1, 0)
+    let vals = array(mask + 1, 0)
+    for i in 0..8000000:
+        let k = nx(i) + 1
+        let s = ((k * 2654435761) >> 8) & mask
+        while keys[s] != 0:
+            s = (s + 1) & mask
+        keys[s] = k
+        vals[s] = i
+    let x = 5
+    let t = 0
+    for q in 0..30000000:
+        x = nx(x)
+        let k = nx((x >> 4) % 16000000) + 1
+        let s = ((k * 2654435761) >> 8) & mask
+        while keys[s] != 0:
+            if keys[s] == k:
+                t += vals[s]
+                break
+            s = (s + 1) & mask
+    print(t)

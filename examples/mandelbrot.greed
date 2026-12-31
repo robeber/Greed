@@ -1,0 +1,24 @@
+# Draws the Mandelbrot set. For each point c, repeat z = z*z + c and count the
+# steps until z escapes. Points that never escape are inside the set.
+fn main():
+    let width = 48
+    let height = 20
+    let shades = " .:-=+*%@"
+    let line: [byte] = array(width, 32)
+    for y in 0..height:
+        for x in 0..width:
+            let cr = to_float(x) / to_float(width) * 2.8 - 2.1
+            let ci = to_float(y) / to_float(height - 1) * 2.4 - 1.2
+            let a = 0.0
+            let b = 0.0
+            let i = 0
+            while i < 40 and a * a + b * b <= 4.0:
+                let next = a * a - b * b + cr
+                b = 2.0 * a * b + ci
+                a = next
+                i += 1
+            if i == 40:
+                line[x] = shades[8]
+            else:
+                line[x] = shades[min(i / 2, 7)]
+        print(line)

@@ -1,0 +1,54 @@
+fn nx(x: int) -> int:
+    return (x * 1103515245 + 12345) % 2147483648
+fn main():
+    let n = 3000
+    let px = array(n, 0.0)
+    let py = array(n, 0.0)
+    let pz = array(n, 0.0)
+    let vx = array(n, 0.0)
+    let vy = array(n, 0.0)
+    let vz = array(n, 0.0)
+    let x = 1
+    for i in 0..n:
+        x = nx(x)
+        px[i] = to_float((x >> 16) % 1000) / 1000.0
+        x = nx(x)
+        py[i] = to_float((x >> 16) % 1000) / 1000.0
+        x = nx(x)
+        pz[i] = to_float((x >> 16) % 1000) / 1000.0
+    for s in 0..30:
+        for i in 0..n:
+            let ax = 0.0
+            let ay = 0.0
+            let az = 0.0
+            for j in 0..n:
+                let dx = px[j] - px[i]
+                let dy = py[j] - py[i]
+                let dz = pz[j] - pz[i]
+                let r = dx * dx + dy * dy + dz * dz + 0.01
+                let q = 1.0 / (r * sqrt(r))
+                ax += dx * q
+                ay += dy * q
+                az += dz * q
+            vx[i] += ax * 0.000001
+            vy[i] += ay * 0.000001
+            vz[i] += az * 0.000001
+        for i in 0..n:
+            px[i] += vx[i] * 0.001
+        for i in 0..n:
+            py[i] += vy[i] * 0.001
+        for i in 0..n:
+            pz[i] += vz[i] * 0.001
+    let t = 0.0
+    for i in 0..n:
+        let a = px[i]
+        let b = py[i]
+        let c = pz[i]
+        if a < 0.0:
+            a = -a
+        if b < 0.0:
+            b = -b
+        if c < 0.0:
+            c = -c
+        t += a + b + c
+    print(to_int(t * 1000.0))

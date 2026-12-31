@@ -1,0 +1,29 @@
+namespace p_sort
+
+@overflow(wrap)
+fn nx(x: u64) -> u64 { (x * 1103515245 + 12345) % 2147483648 }
+@overflow(wrap)
+fn work() -> u64 {
+    let n: u64 = 30000000u64.black_box()
+    let a: Vec<u64> = Vec.filled(n, 0u64)
+    let x: u64 = 1
+    for i in 0..n {
+        x = nx(x)
+        a[i] = x
+    }
+    std.slice.sort_unstable(mut a[..])
+    let t: u64 = 0
+    let i: u64 = 0
+    while i < n {
+        t += a[i]
+        i += 1000
+    }
+    t
+}
+
+pub fn main() fails { std.sys.IoError } {
+    let r = work()
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("$r\n")?
+    }
+}

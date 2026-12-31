@@ -1,0 +1,39 @@
+namespace p_hash
+
+@overflow(wrap)
+fn nx(x: u64) -> u64 { (x * 1103515245 + 12345) % 2147483648 }
+@overflow(wrap)
+fn work() -> u64 {
+    let M: u64 = 16777215
+    let K: Vec<u64> = Vec.filled(M + 1, 0u64)
+    let V: Vec<u64> = Vec.filled(M + 1, 0u64)
+    for i in 0..8000000u64.black_box() {
+        let k = nx(i) + 1
+        let s: u64 = ((k * 2654435761) >> 8) & M
+        while K[s] != 0 { s = (s + 1) & M }
+        K[s] = k
+        V[s] = i
+    }
+    let x: u64 = 5
+    let t: u64 = 0
+    for q in 0..30000000u64 {
+        x = nx(x)
+        let k = nx((x >> 4) % 16000000) + 1
+        let s: u64 = ((k * 2654435761) >> 8) & M
+        while K[s] != 0 {
+            if K[s] == k {
+                t += V[s]
+                break
+            }
+            s = (s + 1) & M
+        }
+    }
+    t
+}
+
+pub fn main() fails { std.sys.IoError } {
+    let r = work()
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("$r\n")?
+    }
+}

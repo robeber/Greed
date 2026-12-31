@@ -1,0 +1,17 @@
+fn main():
+    let n = 2000
+    let t = 0
+    for y in 0..n:
+        for x in 0..n:
+            let cr = to_float(x) / to_float(n) * 3.0 - 2.0
+            let ci = to_float(y) / to_float(n) * 2.0 - 1.0
+            let a = 0.0
+            let b = 0.0
+            let i = 0
+            while i < 500 and a * a + b * b <= 4.0:
+                let na = a * a - b * b + cr
+                b = 2.0 * a * b + ci
+                a = na
+                i += 1
+            t += i
+    print(t)

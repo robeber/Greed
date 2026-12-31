@@ -1,0 +1,15 @@
+fn work(n: int) -> int:
+    let a = array(n, 1)
+    let t = 0
+    for i in 0..n:
+        a[i] = i
+        t += a[i]
+    return t
+
+fn main():
+    let t = 0
+    let x = 1
+    for r in 0..3000000:
+        x = (x * 1103515245 + 12345) % 2147483648
+        t += work((x >> 16) % 64 + 1)
+    print(t)

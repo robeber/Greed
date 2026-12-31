@@ -1,0 +1,40 @@
+# A tour of Greed
+fn fib(n: int) -> int:
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+fn squares(n: int) -> [int]:
+    let out = array(n, 0)
+    for i in 0..n:
+        out[i] = i * i
+    return out
+
+fn total(xs: [int]) -> int:
+    let sum = 0
+    for i in 0..len(xs):
+        sum += xs[i]
+    return sum
+
+fn main():
+    let s = squares(10)
+    print("sum of squares:", total(s))
+    print("fib(25):", fib(25))
+    let data = array(5, 0.0)
+    data[0] = 2.5
+    data[1] = -1.0
+    data[2] = sqrt(2.0)
+    sort(data)
+    for i in 0..len(data):
+        print(data[i])
+
+test "squares add up":
+    let s = squares(4)
+    assert total(s) == 14
+
+test "sort handles negatives":
+    let a = array(3, 5)
+    a[1] = -7
+    a[2] = 0
+    sort(a)
+    assert a[0] == -7 and a[2] == 5

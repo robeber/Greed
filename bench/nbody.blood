@@ -1,0 +1,56 @@
+namespace p_nbody
+
+@overflow(wrap)
+fn nx(x: u64) -> u64 { (x * 1103515245 + 12345) % 2147483648 }
+@overflow(wrap)
+fn work() -> u64 {
+    let n: u64 = 3000
+    let px: Vec<f64> = Vec.filled(n, 0.0)
+    let py: Vec<f64> = Vec.filled(n, 0.0)
+    let pz: Vec<f64> = Vec.filled(n, 0.0)
+    let vx: Vec<f64> = Vec.filled(n, 0.0)
+    let vy: Vec<f64> = Vec.filled(n, 0.0)
+    let vz: Vec<f64> = Vec.filled(n, 0.0)
+    let x: u64 = 1
+    for i in 0..n {
+        x = nx(x)
+        px[i] = ((x >> 16) % 1000).to_f64() / 1000.0
+        x = nx(x)
+        py[i] = ((x >> 16) % 1000).to_f64() / 1000.0
+        x = nx(x)
+        pz[i] = ((x >> 16) % 1000).to_f64() / 1000.0
+    }
+    for s in 0..30u64 {
+        for i in 0..n {
+            let ax: f64 = 0.0
+            let ay: f64 = 0.0
+            let az: f64 = 0.0
+            for j in 0..n {
+                let dx = px[j] - px[i]
+                let dy = py[j] - py[i]
+                let dz = pz[j] - pz[i]
+                let r = dx * dx + dy * dy + dz * dz + 0.01
+                let q = 1.0 / (r * r.sqrt())
+                ax += dx * q
+                ay += dy * q
+                az += dz * q
+            }
+            vx[i] += ax * 0.000001
+            vy[i] += ay * 0.000001
+            vz[i] += az * 0.000001
+        }
+        for i in 0..n { px[i] += vx[i] * 0.001 }
+        for i in 0..n { py[i] += vy[i] * 0.001 }
+        for i in 0..n { pz[i] += vz[i] * 0.001 }
+    }
+    let t: f64 = 0.0
+    for i in 0..n { t += px[i].abs() + py[i].abs() + pz[i].abs() }
+    (t * 1000.0).to_u64()
+}
+
+pub fn main() fails { std.sys.IoError } {
+    let r = work()
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("$r\n")?
+    }
+}

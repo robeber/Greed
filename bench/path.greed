@@ -1,0 +1,58 @@
+fn nx(x: int) -> int:
+    return (x * 1103515245 + 12345) % 2147483648
+fn main():
+    let side = 3000
+    let total = side * side
+    let x = 1
+    let w = array(total, 0)
+    for i in 0..total:
+        x = nx(x)
+        w[i] = (x >> 16) % 100 + 1
+    let d = array(total, 1000000000000)
+    d[0] = 0
+    let h = array(4 * total, 0)
+    let n = 1
+    while n > 0:
+        let top = h[0]
+        n -= 1
+        let v = h[n]
+        let i = 0
+        while 2 * i + 1 < n:
+            let c = 2 * i + 1
+            if c + 1 < n and h[c + 1] < h[c]:
+                c += 1
+            if h[c] >= v:
+                break
+            h[i] = h[c]
+            i = c
+        h[i] = v
+        let q = top & 16777215
+        let du = top >> 24
+        if du > d[q]:
+            continue
+        let r = q / side
+        let k = q % side
+        for s in 0..4:
+            let t = total
+            if s == 0 and r > 0:
+                t = q - side
+            if s == 1 and r < side - 1:
+                t = q + side
+            if s == 2 and k > 0:
+                t = q - 1
+            if s == 3 and k < side - 1:
+                t = q + 1
+            if t < total:
+                if du + w[t] < d[t]:
+                    d[t] = du + w[t]
+                    let key = (d[t] << 24) + t
+                    let j = n
+                    n += 1
+                    while j > 0:
+                        let p = (j - 1) / 2
+                        if h[p] <= key:
+                            break
+                        h[j] = h[p]
+                        j = p
+                    h[j] = key
+    print(d[total - 1])
